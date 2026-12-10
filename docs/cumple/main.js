@@ -9,6 +9,8 @@ const STEPS=[
  {h:'Porque nadie los quiere como tú.',s:'',hint:'toca para seguir'},
  {h:'Tienes el corazón más grande que conozco.',s:'',hint:'toca para seguir'},
  {h:'Y yo, la suerte de tenerte.',s:'',hint:'toca para seguir'},
+ {h:'Sé que ha sido un año duro.',s:'Hemos pasado por muchas cosas.',hint:'toca para seguir'},
+ {h:'Pero los dos somos muy fuertes.',s:'Vamos a ir para adelante, y después de esto ya no nos va a separar nada.',hint:'toca para seguir'},
  {h:'Pide un deseo…',s:'',hint:'toca para soplar las velas'},
  {h:'De Madrid al cielo.',s:'',hint:''},
  {h:'Feliz cumpleaños, Cristina.',s:'Por todo lo que nos queda por vivir. Te quiero. Alberto',hint:'toca a los animales · toca los globos · toca el cielo'}
@@ -47,10 +49,10 @@ $('snd').addEventListener('click',function(e){e.stopPropagation();audio();muted=
 $('again').addEventListener('click',e=>{e.stopPropagation();try{location.reload()}catch(_){}});
 
 /* cámara */
-const SHOTS=[{p:[0,1.25,5.0],l:[0,.5,0]},{p:[0,1.3,5.7],l:[0,.6,.4]},{p:[0,1.4,6.1],l:[0,.6,.1]},{p:[0,1.6,6.9],l:[0,.6,.3]},{p:[1.7,1.15,6.8],l:[-.7,.95,-.6]},{p:[1.4,.95,6.0],l:[0,.6,.4]},{p:[-1.2,1.0,5.9],l:[0,.6,.4]},{p:[0,1.35,6.3],l:[0,.9,0]},{p:[0,1.45,5.9],l:[0,.75,.1]},{p:[0,1.75,7.9],l:[0,2.2,0]},{p:[0,1.75,7.9],l:[0,2.2,0]}];
-const PF=[1.25,1.35,1.42,1.42,1.45,1.6,1.6,1.45,1.5,1.36,1.36];
+const SHOTS=[{p:[0,1.25,5.0],l:[0,.5,0]},{p:[0,1.3,5.7],l:[0,.6,.4]},{p:[0,1.4,6.1],l:[0,.6,.1]},{p:[0,1.6,6.9],l:[0,.6,.3]},{p:[1.7,1.15,6.8],l:[-.7,.95,-.6]},{p:[1.4,.95,6.0],l:[0,.6,.4]},{p:[-1.2,1.0,5.9],l:[0,.6,.4]},{p:[0,1.35,6.3],l:[0,.9,0]},{p:[.25,1.75,2.5],l:[0,1.22,-1.15],raw:1},{p:[-.2,1.7,2.2],l:[0,1.25,-1.15],raw:1},{p:[0,1.45,5.9],l:[0,.75,.1]},{p:[0,1.75,7.9],l:[0,2.2,0]},{p:[0,1.75,7.9],l:[0,2.2,0]}];
+const PF=[1.25,1.35,1.42,1.42,1.45,1.6,1.6,1.45,1,1,1.5,1.36,1.36];
 const camP=new T.Vector3(),camL=new T.Vector3(),tP=new T.Vector3(),tL=new T.Vector3();let camOv=null;
-function setShot(i,snap){const s=SHOTS[i];tL.fromArray(s.l);tP.fromArray(s.p);if(PORT){tP.sub(tL).multiplyScalar(PF[i]).add(tL);if(i>=9){tL.y=2.25;tP.y=1.1}else{tP.y*=.8;tL.y+=1.4}}if(snap){camP.copy(tP);camL.copy(tL)}}
+function setShot(i,snap){const s=SHOTS[i];tL.fromArray(s.l);tP.fromArray(s.p);if(PORT&&!s.raw){tP.sub(tL).multiplyScalar(PF[i]).add(tL);if(i>=11){tL.y=2.25;tP.y=1.1}else{tP.y*=.8;tL.y+=1.4}}if(snap){camP.copy(tP);camL.copy(tL)}}
 
 /* pasos */
 let step=-1,lockT=0,time=0,gather=0;
@@ -72,13 +74,15 @@ function go(i){
  if(i===5){creatures.forEach((c,k)=>jump(c,.25+k*.11));lock=1.5}
  if(i===6){creatures.forEach((c,k)=>{if(c.g.visible){after(.35+k*.13,()=>heartsFrom(c,2));jump(c,.3+k*.09)}});lock=1.9}
  if(i===7){hopTo(cris,{x:-4.2,z:-6.5},HOME.get(cris),3.0,7,.07,.1);hopTo(alb,{x:-3.56,z:-6.5},HOME.get(alb),3.0,7,.07,.1,()=>{heartsFrom(cris,1);heartsFrom(alb,1);creatures.forEach((c,k)=>{if(!c.human)jump(c,k*.06)})});lock=3.4}
- if(i===8){blip(660);sides.forEach((s,k)=>tw(.9,q=>{s.rotation.x=eo(q)*1.535},k*.07));cake.visible=true;tw(1.1,k=>{cake.scale.setScalar(Math.max(.001,back(k)));cake.rotation.y=(1-eo(k))*3},.45);tw(1,k=>{candleLight.intensity=k*1.3},1.1);
+ if(i===8){creatures.forEach(c=>{if(!c.human&&c.g.visible){const y0=c.g.rotation.y,y1=Math.atan2(-c.g.position.x,-1.15-c.g.position.z)*.35+y0*.65;tw(.8,k=>{c.g.rotation.y=lerp(y0,y1,eio(k))})}});lock=2.2}
+ if(i===9){tw(1.2,k=>{cris.lean=eio(k);alb.lean=eio(k)},.2);after(1.0,()=>{heartsFrom(cris,2);heartsFrom(alb,2)});lock=2.6}
+ if(i===10){tw(.6,k=>{cris.lean=alb.lean=1-eio(k)});blip(660);sides.forEach((s,k)=>tw(.9,q=>{s.rotation.x=eo(q)*1.535},k*.07));cake.visible=true;tw(1.1,k=>{cake.scale.setScalar(Math.max(.001,back(k)));cake.rotation.y=(1-eo(k))*3},.45);tw(1,k=>{candleLight.intensity=k*1.3},1.1);
   confetti(new T.Vector3(0,.8,0),50,2.2,2.4);creatures.forEach((c,k)=>jump(c,.9+k*.07));lock=2.1}
- if(i===9){tw(.5,k=>{cris.inner.rotation.x=Math.sin(k*Math.PI)*.35});
+ if(i===11){tw(.5,k=>{cris.inner.rotation.x=Math.sin(k*Math.PI)*.35});
   flames.forEach((f,k)=>tw(.35,q=>f.scale.setScalar(Math.max(.001,1-q)),.2+k*.06,()=>{f.visible=false;const p=new T.Vector3();f.getWorldPosition(p);puff(p)}));
   tw(.6,k=>{candleLight.intensity=1.3*(1-k)},.2);tw(3.6,k=>{night=eio(k)},.5);if(!muted)song();tw(6.6,k=>{gather=k},1.0);
-  after(2.6,()=>creatures.forEach((c,k)=>jump(c,k*.08)));after(5.6,()=>{if(step===9)go(10)});lock=999}
- if(i===10){[.3,1.2,2.0].forEach((s,k)=>after(s,()=>{burst(new T.Vector3([-2.8,2.9,0][k]*KX,[4.9,5.3,6.6][k],-4),MOBILE?70:100,3.4);blip([1046,1318,1568][k])}));confetti(new T.Vector3(0,3.4,.5),MOBILE?90:150,3.2,1.5);
+  after(2.6,()=>creatures.forEach((c,k)=>jump(c,k*.08)));after(5.6,()=>{if(step===11)go(12)});lock=999}
+ if(i===12){[.3,1.2,2.0].forEach((s,k)=>after(s,()=>{burst(new T.Vector3([-2.8,2.9,0][k]*KX,[4.9,5.3,6.6][k],-4),MOBILE?70:100,3.4);blip([1046,1318,1568][k])}));confetti(new T.Vector3(0,3.4,.5),MOBILE?90:150,3.2,1.5);
   tw(1.2,k=>{cris.lean=eio(k);alb.lean=eio(k)},.5);if(!TEST)setTimeout(()=>$('again').classList.add('on'),12000);lock=1.5}
  lockT=time+lock;if(STEPS[i].hint)after(lock+.1,()=>{if(step===i)showHint(i)})}
 
@@ -109,19 +113,19 @@ function update(dt){
  let pi=0;
  for(const c of creatures){if(!c.g.visible)continue;const ph=c.ph;
   if(!c.moving){c.inner.scale.y=1+.022*Math.sin(t*2.3+ph);if(c.jump>0){c.jump-=dt;const q=1-Math.max(0,c.jump)/.62;c.g.position.y=(c.baseY||0)+Math.sin(q*Math.PI)*(c.human?.2:.42);c.inner.scale.y=1+Math.sin(q*Math.PI)*.08}else c.g.position.y=(c.baseY||0)}
-  if(c.human){c.head.rotation.z=.04*Math.sin(t*.8+ph)+(c.lean||0)*(c===cris?-.2:.2);c.head.rotation.y=.1*Math.sin(t*.45+ph)+(c.lean||0)*(c===cris?.12:-.12);c.head.rotation.x=step>=9?-.2*night:0;c.inner.rotation.z=.015*Math.sin(t*1.1+ph)+(c.lean||0)*(c===cris?-.05:.05)}
-  else{c.head.rotation.z=.09*Math.sin(t*.9+ph);c.head.rotation.y=.16*Math.sin(t*.53+ph*2);c.head.rotation.x=step>=9?-.22*night:0}
+  if(c.human){c.head.rotation.z=.04*Math.sin(t*.8+ph)+(c.lean||0)*(c===cris?-.2:.2);c.head.rotation.y=.1*Math.sin(t*.45+ph)+(c.lean||0)*(c===cris?.12:-.12);c.head.rotation.x=step>=11?-.2*night:0;c.inner.rotation.z=.015*Math.sin(t*1.1+ph)+(c.lean||0)*(c===cris?-.05:.05)}
+  else{c.head.rotation.z=.09*Math.sin(t*.9+ph);c.head.rotation.y=.16*Math.sin(t*.53+ph*2);c.head.rotation.x=step>=11?-.22*night:0}
   for(let k=0;k<c.tails.length;k++){const tl=c.tails[k];tl.rotation.y=tl.userData.by+Math.sin(t*c.wag+ph-k*.7)*c.wagAmp*(k?1:.6)}
   const bl=((t+ph*3)%4.2)<.13?.1:1;for(const e of c.eyes)e.scale.y=e.userData.sy*bl;
   if(c.ears){c.ears[0].rotation.x=c.ears[1].rotation.x=.12*Math.sin(t*1.3+ph)}
   if(c.wings){const fl=c.flying?Math.sin(t*26)*.9:(c.jump>0?Math.sin(t*30)*.7:.05*Math.sin(t*2+ph));c.wings[0].rotation.z=fl;c.wings[1].rotation.z=-fl}
   if(pi<NP)pushers[pi++].set(c.g.position.x,c.g.position.y,c.g.position.z,c.rad*c.s*1.9)}
  for(;pi<NP;pi++)pushers[pi].set(0,-9,0,.01);
- for(const f of flames){if(f.visible&&step===8){const s=1+.18*Math.sin(t*13+f.userData.ph)+.1*Math.sin(t*23+f.userData.ph);f.scale.set(1,s,1)}}
- if(step===8&&candleLight.intensity>1.2)candleLight.intensity=1.3+.12*Math.sin(t*11);
+ for(const f of flames){if(f.visible&&step===10){const s=1+.18*Math.sin(t*13+f.userData.ph)+.1*Math.sin(t*23+f.userData.ph);f.scale.set(1,s,1)}}
+ if(step===10&&candleLight.intensity>1.2)candleLight.intensity=1.3+.12*Math.sin(t*11);
  /* luz y noche */
  skyU.top.value.copy(SKY.top[0]).lerp(SKY.top[1],night);skyU.mid.value.copy(SKY.mid[0]).lerp(SKY.mid[1],night);skyU.hor.value.copy(SKY.hor[0]).lerp(SKY.hor[1],night);skyU.night.value=night;
- G.uGlowPos.value.set(0,HC.y-.6,1.5);G.uGlowCol.value.setRGB(1,.72,.42).multiplyScalar(night*gather*2.2*(1+.06*Math.sin(t*3))+(step===8?candleLight.intensity*.5:0));applyLight();
+ G.uGlowPos.value.set(0,HC.y-.6,1.5);G.uGlowCol.value.setRGB(1,.72,.42).multiplyScalar(night*gather*2.2*(1+.06*Math.sin(t*3))+(step===10?candleLight.intensity*.5:0));applyLight();
  for(const m of cityMats)m.emissiveIntensity=night*1.5;for(const e of nightEmis)e[0].emissiveIntensity=(e[2]==null?(e[2]=e[0].emissiveIntensity):e[2])+night*e[1];
  for(const s of lampGlow)s.material.opacity=night*.8;solLights.material.opacity=night*(.75+.25*Math.sin(t*4));city.userData.beacon.material.opacity=night*(.5+.5*Math.sin(t*2.2));
  for(let i=0;i<trees.length;i++)trees[i].rotation.z=Math.sin(t*.7+i)*.012;for(let i=0;i<flags.length;i++)flags[i].rotation.x=Math.sin(t*2.1+i*.9)*.28+.1;
